@@ -98,7 +98,6 @@ def main():
         reap_jobs()
         sys.stdout.write("$ ")
         command = input()
-        reap_jobs()
 
         if not command:
             continue
@@ -218,6 +217,7 @@ def main():
             print(os.getcwd())
 
         elif cmd == "jobs":
+            reap_jobs()
             running_jobs = sorted(
                 (job for job in JOBS if job["process"].poll() is None),
                 key=lambda item: item["id"],
