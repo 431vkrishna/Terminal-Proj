@@ -78,9 +78,19 @@ def get_next_job_id():
 
 def reap_jobs():
     done_jobs = [job for job in JOBS if job["process"].poll() is not None]
+    running_jobs = sorted(
+        (job for job in JOBS if job["process"].poll() is None),
+        key=lambda item: item["id"],
+    )
+    latest_running_id = max((job["id"] for job in running_jobs), default=None)
+
     for job in done_jobs:
         JOBS.remove(job)
-        print(f"[{job['id']}]+  Done                 {job['command']}")
+        if latest_running_id is not None and job["id"] == latest_running_id - 1:
+            marker = "-"
+        else:
+            marker = "+"
+        print(f"[{job['id']}]{marker}  Done                 {job['command']}")
 
 
 def main():
@@ -88,6 +98,7 @@ def main():
         reap_jobs()
         sys.stdout.write("$ ")
         command = input()
+        reap_jobs()
 
         if not command:
             continue
