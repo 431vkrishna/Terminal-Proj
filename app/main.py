@@ -217,7 +217,6 @@ def main():
             print(os.getcwd())
 
         elif cmd == "jobs":
-            reap_jobs()
             running_jobs = sorted(
                 (job for job in JOBS if job["process"].poll() is None),
                 key=lambda item: item["id"],
@@ -234,6 +233,14 @@ def main():
                 else:
                     marker = " "
                 print(f"[{job['id']}]{marker}  Running                 {job['command']} &")
+
+            done_jobs = sorted(
+                (job for job in JOBS if job["process"].poll() is not None),
+                key=lambda item: item["id"],
+            )
+            for job in done_jobs:
+                marker = "-" if latest_running_id is not None and job["id"] == latest_running_id - 1 else "+"
+                print(f"[{job['id']}]{marker}  Done                 {job['command']}")
 
         elif cmd == "cd":
             if len(parts) == 1:
